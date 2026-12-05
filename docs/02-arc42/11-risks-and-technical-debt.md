@@ -1,0 +1,21 @@
+# 11. Risks and technical debt
+
+Each risk comes from reading the code, the README or the git history. None was run or tested. Highest priority first.
+
+| ID | Risk or debt | Evidence | Impact | Suggested mitigation |
+|----|--------------|----------|--------|----------------------|
+| R-01 | Wrong answer for negative values and for duplicates of the largest value | `Greeks For Greeks/Array/Second Largest.cpp` starts both trackers at -1. For `{-5, -3}` it returns -1, not -3. For `{5, 5}` it returns -1 (inferred: duplicates of the largest value are ignored). | Wrong output for valid input | Start from the smallest `int` value or use a "found" flag. Add tests with negative and duplicate input. |
+| R-02 | Undefined behaviour on empty input | `Greeks For Greeks/Array/Rotate An array.cpp` computes `d %= n` with `n = 0` (division by zero). `Greeks For Greeks/Array/Kadane's Algorithm.cpp` and `Greeks For Greeks/Array/Stock by and Sell max on transaction.cpp` read `arr[0]` or `prices[0]` without a check. | Crash or undefined result | Add an empty-input guard at the top of each function. |
+| R-03 | Six of ten Array files cannot be built into a program alone | No `main` in `Array Revers.cpp`, `Move All Zeros to End of Array.cpp`, `Rotate An array.cpp`, `Second Largest.cpp`, `Stock Buy and Sell.cpp` and `Stock by and Sell max on transaction.cpp`. The build task links one file, so the link step needs a `main` (inferred). | The editor build fails or gives no program | Add a small `main` with sample input, or a shared test driver. |
+| R-04 | No automated tests | No test file or test runner exists. | Wrong answers stay unnoticed | Add one test file per category with expected results. |
+| R-05 | README is out of date | The README title and `ARCHITECTURE.md` say 77 problems, the table has 76 rows. Row 74 repeats "Merge K Sorted Lists" from row 43 with the same video link. The README says "Programming Languaage: Python", but the code is C++. | Readers see conflicting facts | Correct the title count, remove the duplicate row, and state C++ as the language. |
+| R-06 | Most categories have no solutions | 76 index rows. Only the Array folder exists, with 10 files. Of the 10 Array index rows, at most two match a solution file by topic (inferred from names: Maximum Subarray, Best Time to Buy and Sell Stock). | Most index rows have no code | Add folders as solutions are written, or mark index rows as "no solution yet". |
+| R-07 | Toolchain tied to one machine | `.vscode/tasks.json` names `g++-15`. `.vscode/c_cpp_properties.json` has a Homebrew LLVM path on Apple Silicon. | Other machines need edits to build | Document the required compiler. Keep machine-specific paths in a local, untracked settings file. |
+| R-08 | Caller's input is reordered | `Greeks For Greeks/Array/smallest missing possitive number.cpp` takes the vector by reference and reorders it. `Greeks For Greeks/Array/Minimize the maximum difference between the heights.cpp` sorts it. | Surprising side effect | Document the side effect in the comment, or copy the input first. |
+| R-09 | Non-portable header in two files | `Greeks For Greeks/Array/Rotate An array.cpp` and `Greeks For Greeks/Array/Second Largest.cpp` include bits/stdc++.h, a GCC/libstdc++ header. The editor is set up for Apple clang++ (inferred: libc++ does not ship this header). | Compile errors on other toolchains | Include the standard headers each file uses. |
+| R-10 | Truncated comment | `Greeks For Greeks/Array/Stock Buy and Sell.cpp` has a comment that stops mid-sentence ("when the prices a"). | Reader confusion | Finish the comment. |
+| R-11 | Injected files were removed from history | Commit `0cb391e` (2026-11-01), subject "fix: remove injected malware", removed the editor settings file `settings.json` from `.vscode/`, a font folder under `Greeks For Greeks/Array/public/`, and changed `.vscode/tasks.json` and `.gitignore`. The current `.vscode/tasks.json` has one build task and no automatic run option (read and checked). | Leftover code in history | Review editor configuration changes. Keep tasks free of automatic run options. Check the history for leftovers. |
+
+Related: [10-quality-requirements.md](10-quality-requirements.md), [RTM](../05-rtm/README.md).
+
+**Evidence:** `Greeks For Greeks/Array/`, `README.md`, `.vscode/tasks.json`, git history (`0cb391e`)
